@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nikah Invitation | Afia Ibnat Naifa &amp; Jansir Alam Jisan</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Amiri (Arabic), Great Vibes (Script), Cormorant Garamond (Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            maroon: {
+              DEFAULT: '#5c111d',
+              dark: '#420a13',
+              light: '#781c2b',
+              deep: '#2b050b'
+            },
+            ivory: {
+              DEFAULT: '#faf6f0',
+              warm: '#f3ece1',
+              soft: '#fdfbf7'
+            },
+            gold: {
+              DEFAULT: '#c9a24b',
+              light: '#e2c275',
+              dark: '#9b7930'
+            }
+          },
+          fontFamily: {
+            script: ['"Great Vibes"', 'cursive'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            arabic: ['"Amiri"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --maroon: #5c111d;
+      --maroon-dark: #420a13;
+      --maroon-light: #781c2b;
+      --ivory: #faf6f0;
+      --ivory-warm: #f3ece1;
+      --gold: #c9a24b;
+      --gold-light: #e2c275;
+      --gold-dark: #9b7930;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--maroon-dark);
+      color: #3a2725;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    /* Prevent background scroll while envelope stage is visible */
+    body.stage-active {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* Subtle maroon & ivory damask background pattern */
+    .damask-bg {
+      background-color: var(--maroon-dark);
+      background-image:
+        radial-gradient(circle at 50% 30%, rgba(120, 28, 43, 0.85) 0%, rgba(66, 10, 19, 0.98) 65%, #2b050b 100%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(201, 162, 75, 0.04) 0px,
+          rgba(201, 162, 75, 0.04) 1px,
+          transparent 1px,
+          transparent 26px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(201, 162, 75, 0.04) 0px,
+          rgba(201, 162, 75, 0.04) 1px,
+          transparent 1px,
+          transparent 26px
+        );
+    }
+
+    /* Ivory embossed paper texture for the invitation card */
+    .ivory-paper {
+      background-color: var(--ivory);
+      background-image:
+        radial-gradient(rgba(201, 162, 75, 0.09) 1px, transparent 1px),
+        radial-gradient(rgba(92, 17, 29, 0.03) 1px, transparent 1px),
+        linear-gradient(180deg, #fdfbf7 0%, #f6efe4 50%, #fdfbf7 100%);
+      background-size: 28px 28px, 14px 14px, 100% 100%;
+      background-position: 0 0, 7px 7px, 0 0;
+    }
+
+    .card-frame {
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(201, 162, 75, 0.5),
+        inset 0 0 0 10px rgba(250, 246, 240, 0.95),
+        inset 0 0 0 11px rgba(201, 162, 75, 0.35);
+    }
+
+    /* Shimmering antique gold text */
+    .gold-shimmer {
+      background: linear-gradient(
+        110deg,
+        #9b7930 0%,
+        #c9a24b 28%,
+        #f2dc9b 50%,
+        #c9a24b 72%,
+        #9b7930 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldShift 6s linear infinite;
+    }
+
+    @keyframes goldShift {
+      0% { background-position: 220% center; }
+      100% { background-position: -220% center; }
+    }
+
+    /* ==========================================================
+       1. ENVELOPE STAGE — STRICT Z-INDEX & GPU ANIMATION
+    ========================================================== */
+    #envelope-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 1;
+      transform: scale(1);
+      visibility: visible;
+      will-change: transform, opacity;
+      transition:
+        opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+        visibility 0.65s linear;
+    }
+
+    /* Step 3 exit state */
+    #envelope-stage.stage-exiting {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* 3D perspective container */
+    .envelope-wrapper {
+      perspective: 1400px;
+      width: min(90vw, 420px);
+      height: min(60vw, 276px);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .envelope-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    /* z-index: 1 — Envelope back pocket base */
+    .env-back {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: 10px;
+      background: linear-gradient(155deg, #4b0d17 0%, #34070f 100%);
+      border: 1px solid rgba(201, 162, 75, 0.45);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.58);
+    }
+
+    /* Clip container keeping inner card strictly inside pocket */
+    .env-pocket-clip {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      overflow: hidden;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    /* z-index: 2 — Inner card preview (tucked cleanly inside) */
+    .env-inner-card {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 5%;
+      height: 88%;
+      background: linear-gradient(180deg, #fdfbf7 0%, #f3ece1 100%);
+      border-radius: 6px;
+      border: 1px solid rgba(201, 162, 75, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      will-change: transform;
+      transform: translateY(0);
+    }
+
+    /* z-index: 3 — Envelope left / right / bottom side flaps */
+    .env-flaps-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 10px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Crisp inner gold frame on envelope pocket */
+    .env-gold-trim {
+      position: absolute;
+      inset: 6px;
+      z-index: 3;
+      border-radius: 7px;
+      border: 1px solid rgba(201, 162, 75, 0.28);
+      pointer-events: none;
+    }
+
+    /* z-index: 4 — Envelope top flap (rotates cleanly on X-axis without backface-visibility conflicts) */
+    .env-top-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      z-index: 4;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      will-change: transform;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+
+    .env-top-flap.flap-open {
+      transform: rotateX(180deg);
+    }
+
+    /* Switch behind pocket after passing 90deg cleanly */
+    .env-top-flap.flap-behind {
+      z-index: 1;
+    }
+
+    /* z-index: 5 — Gold wax seal button */
+    .env-wax-seal {
+      position: absolute;
+      top: 56%;
+      left: 50%;
+      z-index: 5;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 245, 214, 0.55);
+      background: radial-gradient(circle at 32% 28%, #f4e0a8 0%, #c9a24b 48%, #8f6b24 100%);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.55),
+        inset 0 2px 5px rgba(255, 249, 230, 0.7),
+        inset 0 -3px 6px rgba(82, 56, 12, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      will-change: transform, opacity;
+      transition:
+        opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: sealGlow 2.4s ease-in-out infinite;
+    }
+
+    .env-wax-seal::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(66, 10, 19, 0.45);
+    }
+
+    /* Step 1 exit state for wax seal */
+    .env-wax-seal.seal-hidden {
+      animation: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      pointer-events: none;
+    }
+
+    @keyframes sealGlow {
+      0%, 100% {
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(226, 194, 117, 0.55);
+      }
+      50% {
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 0 14px rgba(226, 194, 117, 0);
+      }
+    }
+
+    .tap-hint {
+      animation: hintFloat 2.2s ease-in-out infinite;
+    }
+
+    @keyframes hintFloat {
+      0%, 100% { transform: translateY(0); opacity: 0.85; }
+      50% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* ==========================================================
+       2. MAIN INVITATION — CLEAN FADE-IN & SCROLL REVEAL
+    ========================================================== */
+    #invitation-main {
+      opacity: 0;
+      will-change: opacity;
+      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #invitation-main.main-visible {
+      opacity: 1;
+    }
+
+    /* Floating petal canvas */
+    #petals-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Scroll reveal animation (translateY + opacity only) */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(28px);
+      will-change: transform, opacity;
+      transition:
+        opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Gold ornamental line */
+    .gold-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* Detail card surface */
+    .detail-card {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.88), rgba(243, 236, 225, 0.92));
+      border: 1px solid rgba(201, 162, 75, 0.45);
+      box-shadow: 0 10px 28px rgba(66, 10, 19, 0.08);
+    }
+  </style>
+</head>
+<body class="stage-active antialiased selection:bg-maroon selection:text-ivory">
+
+  <!-- Lightweight Floating Maroon & Gold Petals Canvas -->
+  <canvas id="petals-canvas" aria-hidden="true"></canvas>
+
+  <!-- =========================================================
+       STAGE 1: FULL-SCREEN CLICK-TO-OPEN ENVELOPE
+  ========================================================== -->
+  <div id="envelope-stage" class="damask-bg" role="dialog" aria-label="Open Nikah Invitation">
+    <p class="font-arabic text-gold-light text-2xl sm:text-3xl mb-2 text-center tracking-wide">
+      بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+    </p>
+    <p class="font-serif italic text-ivory/80 text-xs sm:text-sm uppercase tracking-[0.28em] mb-9 text-center">
+      Nikah Ceremony Invitation
+    </p>
+
+    <!-- Envelope Structure with Explicit Z-Index Layering -->
+    <div id="envelope-trigger" class="envelope-wrapper" role="button" tabindex="0" aria-label="Tap wax seal to open invitation">
+      <div class="envelope-box">
+        <!-- z-index: 1 — Envelope Back Pocket Base -->
+        <div class="env-back"></div>
+
+        <!-- z-index: 2 — Inner Card Preview (clipped cleanly inside pocket) -->
+        <div class="env-pocket-clip">
+          <div class="env-inner-card">
+            <span class="text-[10px] uppercase tracking-[0.24em] text-gold-dark font-semibold">You Are Invited</span>
+            <p class="font-script text-3xl sm:text-4xl text-maroon mt-1 leading-tight">Afia &amp; Jansir</p>
+            <p class="font-serif text-xs sm:text-sm text-maroon/75 mt-1 tracking-wider">21 January 2027</p>
+          </div>
+        </div>
+
+        <!-- z-index: 3 — Left / Right / Bottom Flaps (Crisp SVG triangles + gold strokes) -->
+        <div class="env-flaps-front">
+          <svg class="w-full h-full" viewBox="0 0 420 276" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="leftFlapGrad" x1="0%" y1="0%" x2="100%" y2="50%">
+                <stop offset="0%" stop-color="#691423" />
+                <stop offset="100%" stop-color="#4e0c18" />
+              </linearGradient>
+              <linearGradient id="rightFlapGrad" x1="100%" y1="0%" x2="0%" y2="50%">
+                <stop offset="0%" stop-color="#6e1625" />
+                <stop offset="100%" stop-color="#4a0b16" />
+              </linearGradient>
+              <linearGradient id="bottomFlapGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#781c2b" />
+                <stop offset="100%" stop-color="#560f1b" />
+              </linearGradient>
+            </defs>
+            <!-- Left flap -->
+            <polygon points="0,0 218,142 0,276" fill="url(#leftFlapGrad)" stroke="#c9a24b" stroke-width="0.7" stroke-opacity="0.35" />
+            <!-- Right flap -->
+            <polygon points="420,0 202,142 420,276" fill="url(#rightFlapGrad)" stroke="#c9a24b" stroke-width="0.7" stroke-opacity="0.35" />
+            <!-- Bottom flap -->
+            <polygon points="0,276 210,126 420,276" fill="url(#bottomFlapGrad)" stroke="#c9a24b" stroke-width="0.9" stroke-opacity="0.45" />
+          </svg>
+        </div>
+        <div class="env-gold-trim"></div>
+
+        <!-- z-index: 4 — Top Flap -->
+        <div id="env-top-flap" class="env-top-flap">
+          <svg class="w-full h-full" viewBox="0 0 420 160" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="topFlapGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#7d1c2c" />
+                <stop offset="100%" stop-color="#580f1b" />
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 420,0 210,158" fill="url(#topFlapGrad)" stroke="#c9a24b" stroke-width="1.2" stroke-opacity="0.55" />
+          </svg>
+        </div>
+
+        <!-- z-index: 5 — Gold Wax Seal Button -->
+        <button id="wax-seal-btn" type="button" class="env-wax-seal" aria-label="Open invitation">
+          <span class="font-serif font-bold text-maroon-dark text-lg sm:text-xl tracking-wide select-none">A &amp; J</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tap Prompt -->
+    <div class="tap-hint mt-10 text-center pointer-events-none">
+      <span class="inline-block px-5 py-2 rounded-full border border-gold/50 bg-maroon-dark/60 text-gold-light text-xs uppercase tracking-[0.25em]">
+        Tap Wax Seal to Open
+      </span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       STAGE 2: SCROLLABLE WEDDING INVITATION CARD
+  ========================================================== -->
+  <main id="invitation-main" class="min-h-screen w-full damask-bg py-6 px-3 sm:py-12 sm:px-6 flex justify-center items-start relative z-20">
+    <article class="w-full max-w-2xl card-frame ivory-paper rounded-2xl relative overflow-hidden px-5 py-12 sm:px-12 sm:py-16 text-center">
+
+      <!-- Corner Floral SVG Accent — Top Right -->
+      <svg class="absolute -top-6 -right-6 w-36 sm:w-52 h-auto pointer-events-none opacity-95" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="flowerPetalGrad" cx="40%" cy="40%" r="65%">
+            <stop offset="0%" stop-color="#8c1c2e" />
+            <stop offset="65%" stop-color="#5c111d" />
+            <stop offset="100%" stop-color="#36070f" />
+          </radialGradient>
+        </defs>
+        <g transform="translate(152, 58)">
+          <ellipse cx="0" cy="-42" rx="22" ry="38" fill="url(#flowerPetalGrad)" stroke="#c9a24b" stroke-width="0.9" transform="rotate(-12)" />
+          <ellipse cx="38" cy="-16" rx="22" ry="38" fill="url(#flowerPetalGrad)" stroke="#c9a24b" stroke-width="0.9" transform="rotate(60)" />
+          <ellipse cx="26" cy="34" rx="21" ry="36" fill="url(#flowerPetalGrad)" stroke="#c9a24b" stroke-width="0.9" transform="rotate(132)" />
+          <ellipse cx="-24" cy="32" rx="21" ry="36" fill="url(#flowerPetalGrad)" stroke="#c9a24b" stroke-width="0.9" transform="rotate(205)" />
+          <ellipse cx="-42" cy="-10" rx="22" ry="38" fill="url(#flowerPetalGrad)" stroke="#c9a24b" stroke-width="0.9" transform="rotate(278)" />
+          <circle cx="0" cy="0" r="13" fill="#420a13" stroke="#e2c275" stroke-width="1.2" />
+          <circle cx="0" cy="0" r="6" fill="#c9a24b" />
+          <circle cx="-55" cy="18" r="2.5" fill="#c9a24b" opacity="0.85" />
+          <circle cx="-22" cy="-64" r="2.8" fill="#5c111d" />
+        </g>
+      </svg>
+
+      <!-- Corner Floral SVG Accent — Bottom Left -->
+      <svg class="absolute -bottom-6 -left-6 w-36 sm:w-52 h-auto pointer-events-none opacity-95 rotate-180" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+        <g transform="translate(152, 58)">
+          <ellipse cx="0" cy="-42" rx="22" ry="38" fill="url(#flowerPetalGrad)" stroke="#c9a24b" stroke-width="0.9" transform="rotate(-12)" />
+          <ellipse cx="38" cy="-16" rx="22" ry="38" fill="url(#flowerPetalGrad)" stroke="#c9a24b" stroke-width="0.9" transform="rotate(60)" />
+          <ellipse cx="26" cy="34" rx="21" ry="36" fill="url(#flowerPetalGrad)" stroke="#c9a24b" stroke-width="0.9" transform="rotate(132)" />
+          <ellipse cx="-24" cy="32" rx="21" ry="36" fill="url(#flowerPetalGrad)" stroke="#c9a24b" stroke-width="0.9" transform="rotate(205)" />
+          <ellipse cx="-42" cy="-10" rx="22" ry="38" fill="url(#flowerPetalGrad)" stroke="#c9a24b" stroke-width="0.9" transform="rotate(278)" />
+          <circle cx="0" cy="0" r="13" fill="#420a13" stroke="#e2c275" stroke-width="1.2" />
+          <circle cx="0" cy="0" r="6" fill="#c9a24b" />
+          <circle cx="-55" cy="18" r="2.5" fill="#c9a24b" opacity="0.85" />
+          <circle cx="-22" cy="-64" r="2.8" fill="#5c111d" />
+        </g>
+      </svg>
+
+      <div class="relative z-10 flex flex-col items-center">
+
+        <!-- ===============================================
+             SECTION 1: HERO & COUPLE NAMES
+        ================================================ -->
+        <section class="reveal-item w-full pt-4 pb-8">
+          <p class="font-arabic text-3xl sm:text-4xl md:text-[2.5rem] leading-relaxed gold-shimmer mb-3">
+            بسم الله الرحمن الرحيم
+          </p>
+          <p class="font-serif text-base sm:text-lg text-[#4c3734] leading-relaxed max-w-md mx-auto">
+            In the name of Allah,<br />
+            the Most Gracious, the Most Merciful
+          </p>
+
+          <!-- Ornate Gold Divider -->
+          <div class="flex items-center justify-center gap-3 w-48 sm:w-64 mx-auto my-7">
+            <div class="gold-line flex-1"></div>
+            <svg class="w-5 h-5 text-gold shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+            </svg>
+            <div class="gold-line flex-1"></div>
+          </div>
+
+          <p class="font-serif text-lg sm:text-xl text-[#4a3431] leading-relaxed max-w-md mx-auto mb-9">
+            cordially invite you and your family to the<br />
+            <span class="font-semibold text-maroon tracking-wide">Nikah ceremony</span> of our younger daughter
+          </p>
+
+          <!-- Bride & Groom Names -->
+          <h1 class="font-script text-5xl sm:text-6xl md:text-7xl text-maroon leading-tight drop-shadow-sm">
+            Afia Ibnat Naifa
+          </h1>
+
+          <div class="flex items-center justify-center gap-4 my-4 sm:my-6 max-w-xs mx-auto">
+            <div class="gold-line flex-1"></div>
+            <span class="font-serif italic text-xl sm:text-2xl text-gold-dark tracking-wider">with</span>
+            <div class="gold-line flex-1"></div>
+          </div>
+
+          <h2 class="font-script text-5xl sm:text-6xl md:text-7xl text-maroon leading-tight drop-shadow-sm">
+            Jansir Alam Jisan
+          </h2>
+        </section>
+
+        <!-- Ornate Gold Divider -->
+        <div class="reveal-item flex items-center justify-center gap-3 w-52 sm:w-72 mx-auto my-6">
+          <div class="gold-line flex-1"></div>
+          <svg class="w-5 h-5 text-gold shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+          </svg>
+          <div class="gold-line flex-1"></div>
+        </div>
+
+        <!-- ===============================================
+             SECTION 2: EVENT DETAILS
+        ================================================ -->
+        <section class="w-full py-6 space-y-5">
+          <p class="reveal-item uppercase tracking-[0.26em] text-xs font-semibold text-gold-dark">
+            Ceremony Details
+          </p>
+
+          <!-- Date Card -->
+          <div class="reveal-item detail-card rounded-2xl p-6 sm:p-7 max-w-lg mx-auto">
+            <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-maroon/10 border border-gold/40 text-maroon mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <p class="text-xs uppercase tracking-[0.22em] text-gold-dark font-semibold mb-1">Date</p>
+            <p class="font-serif text-2xl sm:text-3xl font-semibold text-maroon">
+              Thursday, 21st January 2027
+            </p>
+            <p class="font-serif italic text-lg text-[#5b4440] mt-1">
+              (12 Sha'ban 1448)
+            </p>
+          </div>
+
+          <!-- Time Card -->
+          <div class="reveal-item detail-card rounded-2xl p-5 sm:p-6 max-w-lg mx-auto">
+            <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-maroon/10 border border-gold/40 text-maroon mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+              </svg>
+            </div>
+            <p class="text-xs uppercase tracking-[0.22em] text-gold-dark font-semibold mb-1">Time</p>
+            <p class="font-serif text-2xl sm:text-3xl font-semibold text-maroon">1:00 PM</p>
+          </div>
+
+          <!-- Venue Card -->
+          <div class="reveal-item detail-card rounded-2xl p-6 sm:p-7 max-w-lg mx-auto">
+            <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-maroon/10 border border-gold/40 text-maroon mb-3">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" />
+              </svg>
+            </div>
+            <p class="text-xs uppercase tracking-[0.22em] text-gold-dark font-semibold mb-1">Venue</p>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-maroon">
+              K Square Convention Hall
+            </h3>
+            <p class="font-serif text-lg sm:text-xl text-[#4f3b38] mt-1">
+              GEC, Chattogram, Bangladesh
+            </p>
+            <a href="https://www.google.com/maps/search/?api=1&query=K+Square+Convention+Hall+GEC+Chattogram+Bangladesh"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 mt-5 px-7 py-3 rounded-full bg-gradient-to-r from-maroon to-maroon-light text-ivory font-serif text-base sm:text-lg tracking-wider shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 border border-gold/50">
+              <svg class="w-4 h-4 text-gold-light" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              View on Google Maps
+            </a>
+          </div>
+        </section>
+
+        <!-- Ornate Gold Divider -->
+        <div class="reveal-item flex items-center justify-center gap-3 w-52 sm:w-72 mx-auto my-8">
+          <div class="gold-line flex-1"></div>
+          <svg class="w-5 h-5 text-gold shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+          </svg>
+          <div class="gold-line flex-1"></div>
+        </div>
+
+        <!-- ===============================================
+             SECTION 3: LIVE COUNTDOWN (UTC+6 BST)
+        ================================================ -->
+        <section class="reveal-item w-full py-4">
+          <p class="uppercase tracking-[0.26em] text-xs font-semibold text-gold-dark mb-5">
+            Counting Down to the Blessed Day
+          </p>
+
+          <div id="countdown-grid" class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto">
+            <div class="rounded-xl bg-maroon text-ivory border border-gold/55 shadow-md py-3 sm:py-4 px-2">
+              <div id="cd-days" class="font-serif text-2xl sm:text-3xl font-bold text-gold-light">--</div>
+              <div class="text-[10px] sm:text-xs uppercase tracking-widest text-ivory/80 mt-1">Days</div>
+            </div>
+            <div class="rounded-xl bg-maroon text-ivory border border-gold/55 shadow-md py-3 sm:py-4 px-2">
+              <div id="cd-hours" class="font-serif text-2xl sm:text-3xl font-bold text-gold-light">--</div>
+              <div class="text-[10px] sm:text-xs uppercase tracking-widest text-ivory/80 mt-1">Hours</div>
+            </div>
+            <div class="rounded-xl bg-maroon text-ivory border border-gold/55 shadow-md py-3 sm:py-4 px-2">
+              <div id="cd-minutes" class="font-serif text-2xl sm:text-3xl font-bold text-gold-light">--</div>
+              <div class="text-[10px] sm:text-xs uppercase tracking-widest text-ivory/80 mt-1">Minutes</div>
+            </div>
+            <div class="rounded-xl bg-maroon text-ivory border border-gold/55 shadow-md py-3 sm:py-4 px-2">
+              <div id="cd-seconds" class="font-serif text-2xl sm:text-3xl font-bold text-gold-light">--</div>
+              <div class="text-[10px] sm:text-xs uppercase tracking-widest text-ivory/80 mt-1">Seconds</div>
+            </div>
+          </div>
+
+          <p id="cd-arrived" class="hidden mt-4 font-serif italic text-lg text-maroon font-semibold">
+            Alhamdulillah! The blessed day has arrived.
+          </p>
+        </section>
+
+        <!-- Ornate Gold Divider -->
+        <div class="reveal-item flex items-center justify-center gap-3 w-48 sm:w-64 mx-auto my-8">
+          <div class="gold-line flex-1"></div>
+          <svg class="w-4 h-4 text-gold shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+          </svg>
+          <div class="gold-line flex-1"></div>
+        </div>
+
+        <!-- ===============================================
+             SECTION 4: FOOTER / DUA
+        ================================================ -->
+        <footer class="reveal-item w-full pb-4">
+          <p class="font-arabic text-xl sm:text-2xl text-gold-dark leading-relaxed mb-3">
+            بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
+          </p>
+          <p class="font-serif italic text-base sm:text-lg text-[#55403c] max-w-md mx-auto leading-relaxed">
+            "May Allah bless you both, shower His blessings upon you, and unite you together in goodness."
+          </p>
+          <p class="font-serif text-base sm:text-lg text-maroon/90 mt-5 max-w-md mx-auto">
+            We look forward to celebrating this blessed occasion with you.
+          </p>
+
+          <button id="replay-btn"
+                  type="button"
+                  class="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-gold/60 bg-ivory-warm text-maroon hover:bg-maroon hover:text-ivory text-xs sm:text-sm uppercase tracking-[0.2em] transition-all duration-300 shadow-sm cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Replay Envelope
+          </button>
+
+          <p class="font-script text-2xl text-gold-dark mt-6">Afia &amp; Jansir</p>
+        </footer>
+
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         1. FIXED NON-OVERLAPPING 4-STEP ENVELOPE OPENING SEQUENCE
+            Step 1 (0ms – 350ms):    Gold wax seal scales down & fades out completely
+            Step 2 (400ms – 1050ms): Top flap rotates open on X-axis after seal is gone;
+                                     at 725ms z-index switches 4 -> 1
+            Step 3 (1100ms – 1750ms): Envelope overlay scales up & fades out completely
+            Step 4 (1750ms):         Hide envelope (display:none) & cleanly fade in main card
+      --------------------------------------------------------- */
+      const envelopeStage = document.getElementById('envelope-stage');
+      const envelopeTrigger = document.getElementById('envelope-trigger');
+      const waxSealBtn = document.getElementById('wax-seal-btn');
+      const topFlap = document.getElementById('env-top-flap');
+      const invitationMain = document.getElementById('invitation-main');
+      const replayBtn = document.getElementById('replay-btn');
+
+      let sequenceTimers = [];
+      let isAnimating = false;
+
+      function clearTimers() {
+        sequenceTimers.forEach((id) => clearTimeout(id));
+        sequenceTimers = [];
+      }
+
+      function schedule(fn, delay) {
+        const id = setTimeout(fn, delay);
+        sequenceTimers.push(id);
+      }
+
+      function openEnvelopeSequence() {
+        if (isAnimating) return;
+        isAnimating = true;
+        clearTimers();
+
+        // Step 1 (0ms – 350ms): Wax seal scales down and fades out completely
+        waxSealBtn.classList.add('seal-hidden');
+
+        // Step 2 (400ms – 1050ms): Top flap rotates open after seal is gone
+        schedule(() => {
+          topFlap.classList.add('flap-open');
+        }, 400);
+
+        // Move flap behind pocket right after it passes 90deg cleanly
+        schedule(() => {
+          topFlap.classList.add('flap-behind');
+        }, 725);
+
+        // Step 3 (1100ms – 1750ms): Fade envelope overlay out completely
+        schedule(() => {
+          envelopeStage.classList.add('stage-exiting');
+        }, 1100);
+
+        // Step 4 (1750ms): Hide envelope, then cleanly fade in main card
+        schedule(() => {
+          envelopeStage.style.display = 'none';
+          document.body.classList.remove('stage-active');
+          invitationMain.classList.add('main-visible');
+
+          // Immediately reveal hero section
+          const hero = document.querySelector('.reveal-item');
+          if (hero) hero.classList.add('is-visible');
+          isAnimating = false;
+        }, 1750);
+      }
+
+      function replayEnvelopeSequence() {
+        clearTimers();
+        isAnimating = false;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+
+        // Reset all states cleanly
+        waxSealBtn.classList.remove('seal-hidden');
+        topFlap.classList.remove('flap-open', 'flap-behind');
+        invitationMain.classList.remove('main-visible');
+
+        envelopeStage.style.display = 'flex';
+        // Force reflow so transition resets cleanly
+        void envelopeStage.offsetWidth;
+        envelopeStage.classList.remove('stage-exiting');
+        document.body.classList.add('stage-active');
+      }
+
+      envelopeTrigger.addEventListener('click', openEnvelopeSequence);
+      envelopeTrigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openEnvelopeSequence();
+        }
+      });
+      replayBtn.addEventListener('click', replayEnvelopeSequence);
+
+      /* ---------------------------------------------------------
+         2. SCROLL REVEAL (IntersectionObserver)
+      --------------------------------------------------------- */
+      const revealItems = document.querySelectorAll('.reveal-item');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.14,
+          rootMargin: '0px 0px -30px 0px'
+        });
+        revealItems.forEach((el) => observer.observe(el));
+      } else {
+        revealItems.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      /* ---------------------------------------------------------
+         3. LIVE COUNTDOWN TIMER (Jan 21, 2027 13:00 BST / UTC+6)
+      --------------------------------------------------------- */
+      const targetTimestamp = new Date('2027-01-21T13:00:00+06:00').getTime();
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMinutes = document.getElementById('cd-minutes');
+      const cdSeconds = document.getElementById('cd-seconds');
+      const cdGrid = document.getElementById('countdown-grid');
+      const cdArrived = document.getElementById('cd-arrived');
+
+      function updateCountdown() {
+        const diff = targetTimestamp - Date.now();
+        if (diff <= 0) {
+          cdGrid.classList.add('hidden');
+          cdArrived.classList.remove('hidden');
+          return;
+        }
+        cdDays.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+        cdHours.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+        cdMinutes.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+        cdSeconds.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* ---------------------------------------------------------
+         4. LIGHTWEIGHT FLOATING MAROON & GOLD PETALS CANVAS
+      --------------------------------------------------------- */
+      const canvas = document.getElementById('petals-canvas');
+      const ctx = canvas.getContext('2d');
+      let petals = [];
+      let w = 0;
+      let h = 0;
+
+      function resizeCanvas() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function createPetal() {
+        const isGold = Math.random() < 0.38;
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h - h,
+          size: 4.5 + Math.random() * 6.5,
+          speedY: 0.4 + Math.random() * 0.75,
+          speedX: (Math.random() - 0.5) * 0.45,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.02,
+          opacity: 0.22 + Math.random() * 0.35,
+          color: isGold ? '#d9b86b' : (Math.random() < 0.5 ? '#781c2b' : '#5c111d')
+        };
+      }
+
+      function initPetals() {
+        const count = Math.min(22, Math.max(12, Math.floor(window.innerWidth / 70)));
+        petals = Array.from({ length: count }, createPetal);
+      }
+
+      function renderPetals() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < petals.length; i++) {
+          const p = petals[i];
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.angle) * 0.25;
+          p.angle += p.spin;
+
+          if (p.y > h + 20) {
+            p.y = -20;
+            p.x = Math.random() * w;
+          }
+          if (p.x > w + 20) p.x = -20;
+          if (p.x < -20) p.x = w + 20;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.globalAlpha = p.opacity;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        requestAnimationFrame(renderPetals);
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initPetals();
+      });
+
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        initPetals();
+        renderPetals();
+      });
+    })();
+  </script>
+</body>
+</html>
